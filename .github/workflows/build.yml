@@ -1,0 +1,34 @@
+# Pult.ipa файлын жинап, осы тармаққа салып қояды.
+name: Pult.ipa
+on:
+  push:
+    branches: [pult-iphone]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: pult-ipa
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Жинау
+        run: |
+          set -o pipefail
+          xcodebuild -version | tee build.log
+          xcodebuild -project Pult.xcodeproj -scheme Pult -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee -a build.log
+          rm -f Pult.ipa && mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/Pult.app" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/Pult.ipa" Payload)
+      - name: Нәтижесін сақтау
+        if: always()
+        run: |
+          grep -E "error:|warning:|BUILD|^Xcode" build.log | sort -u > natizhe.txt || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f natizhe.txt; [ -f Pult.ipa ] && git add -f Pult.ipa
+          git commit -m "Жиналым нәтижесі" || true
+          git pull --rebase origin pult-iphone && git push origin HEAD:pult-iphone
