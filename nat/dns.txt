@@ -1,0 +1,4 @@
+Registering Service MIBOX4 abcdef._miboxpult._tcp.local port 8765 TXT id=abcdef12 name=MIBOX4 ip=192.168.64.7
+DATE: ---Wed 23 Dec 2026---
+10:05:52.930  ...STARTING...
+10:05:52.932  Got a reply for service MIBOX4 abcdef._miboxpult._tcp.local.: Name now registered and active

@@ -1,0 +1,69 @@
+++ xcrun simctl list devices available -j
+++ python3 -c 'import json,sys; d=json.load(sys.stdin)['\''devices'\'']; print([x['\''udid'\''] for k in sorted(d) if '\''iOS'\'' in k for x in d[k] if x['\''name'\''].startswith('\''iPhone'\'')][-1])'
++ DEV=C64CD6DE-06DF-4E9D-9CE0-084F51672E89
++ xcodebuild -project Pult.xcodeproj -scheme Pult -configuration Release -sdk iphonesimulator -destination id=C64CD6DE-06DF-4E9D-9CE0-084F51672E89 -derivedDataPath /Users/runner/work/_temp/dd CODE_SIGNING_ALLOWED=NO build
++ xcrun simctl boot C64CD6DE-06DF-4E9D-9CE0-084F51672E89
++ python3 -m venv /Users/runner/work/_temp/v
++ /Users/runner/work/_temp/v/bin/pip -q install aiohttp
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3.1
+[notice] To update, run: /Users/runner/work/_temp/v/bin/python3.14 -m pip install --upgrade pip
++ xcrun simctl bootstatus C64CD6DE-06DF-4E9D-9CE0-084F51672E89 -b
+Monitoring boot status for iPhone 17 (C64CD6DE-06DF-4E9D-9CE0-084F51672E89).
+Device already booted, nothing to do.
+
++ B=kz.pult.mibox.iphone
++ xcrun simctl install C64CD6DE-06DF-4E9D-9CE0-084F51672E89 /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Pult.app
++ xcrun simctl launch C64CD6DE-06DF-4E9D-9CE0-084F51672E89 kz.pult.mibox.iphone
+kz.pult.mibox.iphone: 15783
++ sleep 12
++ shot 1-izdeu
++ xcrun simctl io C64CD6DE-06DF-4E9D-9CE0-084F51672E89 screenshot nat/1-izdeu.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: F53C8720-258D-44D6-AE03-7519233869DB (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/miraj/miraj/nat/1-izdeu.png
++ sips -Z 1100 nat/1-izdeu.png
++ sleep 45
++ shot 2-tabylmady
++ xcrun simctl io C64CD6DE-06DF-4E9D-9CE0-084F51672E89 screenshot nat/2-tabylmady.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: F53C8720-258D-44D6-AE03-7519233869DB (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/miraj/miraj/nat/2-tabylmady.png
++ sips -Z 1100 nat/2-tabylmady.png
+++ ipconfig getifaddr en0
++ IP=192.168.64.7
++ echo 'IP 192.168.64.7'
+IP 192.168.64.7
++ sleep 3
++ /Users/runner/work/_temp/v/bin/python synaq/box.py
++ dns-sd -R 'MIBOX4 abcdef' _miboxpult._tcp local 8765 id=abcdef12 name=MIBOX4 ip=192.168.64.7
++ sleep 1
++ xcrun simctl terminate C64CD6DE-06DF-4E9D-9CE0-084F51672E89 kz.pult.mibox.iphone
++ xcrun simctl launch C64CD6DE-06DF-4E9D-9CE0-084F51672E89 kz.pult.mibox.iphone
+kz.pult.mibox.iphone: 18597
++ sleep 20
++ shot 3-pin
++ xcrun simctl io C64CD6DE-06DF-4E9D-9CE0-084F51672E89 screenshot nat/3-pin.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: F53C8720-258D-44D6-AE03-7519233869DB (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/miraj/miraj/nat/3-pin.png
++ sips -Z 1100 nat/3-pin.png
++ xcrun simctl terminate C64CD6DE-06DF-4E9D-9CE0-084F51672E89 kz.pult.mibox.iphone
++ xcrun simctl spawn C64CD6DE-06DF-4E9D-9CE0-084F51672E89 defaults write kz.pult.mibox.iphone pin.abcdef12 -string 123456
++ xcrun simctl launch C64CD6DE-06DF-4E9D-9CE0-084F51672E89 kz.pult.mibox.iphone
+kz.pult.mibox.iphone: 19903
++ sleep 15
++ shot 4-pult
++ xcrun simctl io C64CD6DE-06DF-4E9D-9CE0-084F51672E89 screenshot nat/4-pult.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: F53C8720-258D-44D6-AE03-7519233869DB (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/miraj/miraj/nat/4-pult.png
++ sips -Z 1100 nat/4-pult.png
++ pgrep -fl Pult.app/Pult
+19903 /Users/runner/Library/Developer/CoreSimulator/Devices/C64CD6DE-06DF-4E9D-9CE0-084F51672E89/data/Containers/Bundle/Application/044D02B2-289D-4678-8E73-81F09765E34B/Pult.app/Pult
++ echo ALIVE
+ALIVE
++ ls /Users/runner/Library/Logs/DiagnosticReports
++ grep -i pult
++ echo 'NO CRASH'
+NO CRASH
