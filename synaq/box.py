@@ -14,7 +14,7 @@ async def ws(r):
         elif m.data == 'hb': await w.send_str('hb')
     return w
 app = web.Application()
-app.add_routes([web.get('/ping', lambda r: web.Response(text='abcdef12|MIBOX4')), web.get('/ws', ws),
+app.add_routes([web.get('/ping', lambda r: (log('PING', r.host), web.Response(text='abcdef12|MIBOX4'))[1]), web.get('/ws', ws),
     web.get('/', lambda r: (log('PAGE', r.query_string, r.headers.get('User-Agent')), web.FileResponse(H + 'index.html'))[1]),
     web.get('/icon.png', lambda r: web.FileResponse(H + 'icon.png'))])
 web.run_app(app, port=8765, print=None)

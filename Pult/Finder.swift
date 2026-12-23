@@ -1,5 +1,8 @@
 import Foundation
 import Network
+import os
+
+private let log = Logger(subsystem: "kz.pult", category: "finder")
 
 struct Box: Identifiable, Codable, Equatable {
     let id: String
@@ -127,6 +130,7 @@ final class Finder: ObservableObject {
                 guard case let .bonjour(txt) = result.metadata else { return nil }
                 return txt["ip"]
             }
+            log.notice("bonjour: \(results.count) табылды, ip: \(hosts.joined(separator: ","), privacy: .public)")
             Task { @MainActor [weak self] in
                 for host in hosts {
                     if let box = await Finder.ping(host, Finder.port, timeout: 3) { self?.add(box) }
@@ -134,6 +138,7 @@ final class Finder: ObservableObject {
             }
         }
         b.stateUpdateHandler = { [weak self] state in
+            log.notice("bonjour күйі: \(String(describing: state), privacy: .public)")
             var refused = false
             if case let .waiting(error) = state, case let .dns(code) = error, code == -65570 { refused = true }
             if case let .failed(error) = state, case let .dns(code) = error, code == -65570 { refused = true }
@@ -154,6 +159,7 @@ final class Finder: ObservableObject {
     /// id берілсе, дәл сол құрылғы табылғанша; берілмесе, біріншісі табылғанша.
     private func sweep(for id: String?) async {
         let hosts = Finder.neighbours()
+        log.notice("аралау: \(hosts.count) мекенжай, \(hosts.first ?? "-", privacy: .public)")
         await withTaskGroup(of: Box?.self) { group in
             var next = hosts.makeIterator()
             for _ in 0..<48 {
@@ -209,6 +215,7 @@ final class Finder: ObservableObject {
               let text = String(data: data, encoding: .utf8) else { return nil }
         let parts = text.split(separator: "|", maxSplits: 1).map(String.init)
         guard parts.count == 2, !parts[0].isEmpty, parts[0].allSatisfy(\.isHexDigit) else { return nil }
+        log.notice("жауап берді: \(host, privacy: .public)")
         return Box(id: parts[0], name: parts[1], host: host, port: port)
     }
 }
