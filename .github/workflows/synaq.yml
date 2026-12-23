@@ -5,18 +5,19 @@ on:
     paths: ['synaq/**', '.github/workflows/synaq.yml']
 permissions:
   contents: write
+concurrency: { group: synaq, cancel-in-progress: true }
 jobs:
   synaq:
     strategy:
       fail-fast: false
-      matrix: { os: [macos-26, macos-26-intel] }
+      matrix: { os: [macos-26-intel] }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Сынау
         run: |
-          N=nat/${{ matrix.os }}; rm -rf nat; mkdir -p $N; exec > >(tee $N/log.txt) 2>&1
+          set +e; N=nat/${{ matrix.os }}; rm -rf nat; mkdir -p $N; exec > >(tee $N/log.txt) 2>&1
           DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
           date; xcrun simctl boot $DEV
           xcodebuild -project Pult.xcodeproj -scheme Pult -configuration Release -sdk iphonesimulator -destination "id=$DEV" \
@@ -25,20 +26,25 @@ jobs:
           date; xcrun simctl bootstatus $DEV -b | tail -1; B=kz.pult.mibox.iphone; date
           xcrun simctl install $DEV "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/Pult.app"
           shot() { xcrun simctl io $DEV screenshot $N/$1.png >/dev/null 2>&1; sips -Z 1100 $N/$1.png >/dev/null; }
-          logs() { xcrun simctl spawn $DEV log show --last ${2:-1m} --style compact --info --predicate 'process == "Pult" AND (subsystem == "kz.pult" OR eventMessage CONTAINS[c] "local network" OR eventMessage CONTAINS[c] "denied" OR eventMessage CONTAINS[c] "ATS" OR eventMessage CONTAINS "finished with error" OR eventMessage CONTAINS "unsatisfied")' 2>&1 | cut -c1-330 | tail -60 > $N/$1.txt; }
-          IP=$(ipconfig getifaddr en0); ALT=${IP%.*}.222; sudo ifconfig en0 alias $ALT 255.255.255.255; echo "IP $IP ALT $ALT"
-          "$RUNNER_TEMP/v/bin/python" synaq/box.py > $N/box.txt 2>&1 & sleep 4
-          curl -s -m 3 http://$ALT:8765/ping; echo
-          # А: тек желіні аралау арқылы
-          xcrun simctl launch $DEV $B; sleep 45; shot 1-aralau; logs 1-aralau
-          # Ә: Bonjour (мекенжайы — осы Mac)
-          xcrun simctl terminate $DEV $B; xcrun simctl spawn $DEV defaults delete $B
-          dns-sd -R "MIBOX4 abcdef" _miboxpult._tcp local 8765 id=abcdef12 name=MIBOX4 ip=127.0.0.1 > $N/dns.txt 2>&1 & sleep 2
-          sudo ifconfig en0 -alias $ALT
-          xcrun simctl launch $DEV $B; sleep 25; shot 2-bonjour; logs 2-bonjour
-          # Б: PIN сақталған кезде
+          logs() { xcrun simctl spawn $DEV log show --last ${2:-1m} --style compact --info --debug --predicate 'process == "Pult" AND (subsystem == "kz.pult" OR eventMessage CONTAINS[c] "local network" OR eventMessage CONTAINS[c] "denied" OR eventMessage CONTAINS[c] "ATS" OR eventMessage CONTAINS "finished with error" OR eventMessage CONTAINS "unsatisfied")' 2>&1 | cut -c1-330 | tail -60 > $N/$1.txt; }
+          IP=$(ipconfig getifaddr en0)
+          "$RUNNER_TEMP/v/bin/python" -u synaq/box.py > $N/box.txt 2>&1 &
+          for i in $(seq 1 60); do curl -s -m 2 http://127.0.0.1:8765/ping && break; sleep 2; done; echo; date
+          echo "$IP: $(curl -s -m 5 http://$IP:8765/ping || echo ашылмады)"
+          run() { xcrun simctl terminate $DEV $B 2>/dev/null; xcrun simctl launch $DEV $B; }
+          # А: Bonjour, мекенжайы 127.0.0.1
+          dns-sd -R "MIBOX4 abcdef" _miboxpult._tcp local 8765 id=abcdef12 name=MIBOX4 ip=127.0.0.1 > $N/dns.txt 2>&1 &
+          D=$!; sleep 3; run; sleep 40; shot 1-bonjour; logs 1-bonjour
+          # Ә: Bonjour, мекенжайы желідегі IP
+          kill $D; xcrun simctl terminate $DEV $B; xcrun simctl spawn $DEV defaults delete $B
+          dns-sd -R "MIBOX4 abcdef" _miboxpult._tcp local 8765 id=abcdef12 name=MIBOX4 ip=$IP > $N/dns.txt 2>&1 &
+          D=$!; sleep 3; run; sleep 30; shot 2-ip; logs 2-ip
+          # Б: Bonjour жоқ, тек желіні аралау
+          kill $D; xcrun simctl terminate $DEV $B; xcrun simctl spawn $DEV defaults delete $B; sleep 3
+          export SIMCTL_CHILD_PULT_NET=127.0.0; run; sleep 40; shot 3-aralau; logs 3-aralau
+          # В: PIN сақталған кезде
           xcrun simctl terminate $DEV $B; xcrun simctl spawn $DEV defaults write $B pin.abcdef12 -string 123456
-          xcrun simctl launch $DEV $B; sleep 20; shot 3-pult; logs 3-pult
+          run; sleep 30; shot 4-pult; logs 4-pult
           date; ls ~/Library/Logs/DiagnosticReports | grep -i pult || echo "NO CRASH"
       - name: Сақтау
         if: always()

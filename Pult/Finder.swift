@@ -178,6 +178,9 @@ final class Finder: ObservableObject {
 
     /// Айфонның Wi-Fi мекенжайымен бір /24 желідегі барлық мекенжай.
     nonisolated static func neighbours() -> [String] {
+        #if targetEnvironment(simulator)
+        if let net = ProcessInfo.processInfo.environment["PULT_NET"] { return (1...254).map { "\(net).\($0)" } }
+        #endif
         var list: UnsafeMutablePointer<ifaddrs>?
         guard getifaddrs(&list) == 0 else { return [] }
         defer { freeifaddrs(list) }
@@ -210,7 +213,15 @@ final class Finder: ObservableObject {
     nonisolated static func ping(_ host: String, _ port: Int, timeout: TimeInterval) async -> Box? {
         guard let url = URL(string: "http://\(host):\(port)/ping") else { return nil }
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
-        guard let (data, response) = try? await session.data(for: request),
+        let answer: (Data, URLResponse)?
+        do { answer = try await session.data(for: request) } catch {
+            let code = (error as NSError).code
+            if code != NSURLErrorTimedOut, code != NSURLErrorCancelled {
+                log.debug("\(host, privacy: .public): \(code)")
+            }
+            answer = nil
+        }
+        guard let (data, response) = answer,
               (response as? HTTPURLResponse)?.statusCode == 200, data.count < 300,
               let text = String(data: data, encoding: .utf8) else { return nil }
         let parts = text.split(separator: "|", maxSplits: 1).map(String.init)
