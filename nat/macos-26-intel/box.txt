@@ -1,0 +1,13 @@
+PING 127.0.0.1:8765
+PING 192.168.64.5:8765
+PING 127.0.0.1:8765
+PAGE  Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148
+PING 127.0.0.1:8765
+PING 127.0.0.1:8765
+PING 127.0.0.1:8765
+PAGE k=123456 Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148
+PING 127.0.0.1:8765
+WS auth 123456
+WS hb
+WS hb
+WS hb

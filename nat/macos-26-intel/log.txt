@@ -1,0 +1,24 @@
+Wed Dec 23 10:27:43 UTC 2026
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3.1
+[notice] To update, run: /Users/runner/work/_temp/v/bin/python3.14 -m pip install --upgrade pip
+Wed Dec 23 10:39:58 UTC 2026
+
+Wed Dec 23 10:40:19 UTC 2026
+abcdef12|MIBOX4
+Wed Dec 23 10:41:07 UTC 2026
+192.168.64.5: abcdef12|MIBOX4
+kz.pult.mibox.iphone: 15694
+/Users/runner/work/_temp/7803d6d9-70c6-408a-8b5d-c36245d648d6.sh: line 20: 15266 Terminated: 15          dns-sd -R "MIBOX4 abcdef" _miboxpult._tcp local 8765 id=abcdef12 name=MIBOX4 ip=127.0.0.1 > $N/dns.txt 2>&1
+2026-12-23 10:42:40.812 defaults[17784:57954] 
+Domain (kz.pult.mibox.iphone) not found.
+Defaults have not been changed.
+kz.pult.mibox.iphone: 18011
+/Users/runner/work/_temp/7803d6d9-70c6-408a-8b5d-c36245d648d6.sh: line 24: 17989 Terminated: 15          dns-sd -R "MIBOX4 abcdef" _miboxpult._tcp local 8765 id=abcdef12 name=MIBOX4 ip=$IP > $N/dns.txt 2>&1
+2026-12-23 10:43:39.745 defaults[19775:62796] 
+Domain (kz.pult.mibox.iphone) not found.
+Defaults have not been changed.
+kz.pult.mibox.iphone: 20079
+kz.pult.mibox.iphone: 21983
+Wed Dec 23 10:45:16 UTC 2026
+NO CRASH
