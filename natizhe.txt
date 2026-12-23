@@ -1,3 +1,3 @@
 ** BUILD SUCCEEDED **
-2026-12-23 09:45:44.228 appintentsmetadataprocessor[4029:16987] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+2026-12-23 09:48:49.410 appintentsmetadataprocessor[2793:13256] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
 Xcode 26.6
