@@ -3,6 +3,7 @@ name: Pult.ipa
 on:
   push:
     branches: [pult-iphone]
+    paths: ['Pult/**', 'Pult.xcodeproj/**', '.github/workflows/build.yml']
   workflow_dispatch:
 permissions:
   contents: write

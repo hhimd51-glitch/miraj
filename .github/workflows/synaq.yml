@@ -1,0 +1,40 @@
+name: Симулятор сынағы
+on:
+  push:
+    branches: [pult-iphone]
+    paths: ['synaq/**', 'Pult/**', '.github/workflows/synaq.yml']
+permissions:
+  contents: write
+jobs:
+  synaq:
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Сынау
+        run: |
+          set -x
+          mkdir -p nat; exec > >(tee nat/log.txt) 2>&1
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot $DEV &
+          xcodebuild -project Pult.xcodeproj -scheme Pult -configuration Release -sdk iphonesimulator -destination "id=$DEV" \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > nat/build.txt 2>&1 || { tail -30 nat/build.txt; exit 1; }
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install aiohttp
+          xcrun simctl bootstatus $DEV -b; B=kz.pult.mibox.iphone
+          xcrun simctl install $DEV "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/Pult.app"
+          shot() { xcrun simctl io $DEV screenshot nat/$1.png; sips -Z 1100 nat/$1.png >/dev/null; }
+          xcrun simctl launch $DEV $B; sleep 12; shot 1-izdeu; sleep 45; shot 2-tabylmady
+          IP=$(ipconfig getifaddr en0); echo "IP $IP"
+          "$RUNNER_TEMP/v/bin/python" synaq/box.py > nat/box.txt 2>&1 & sleep 3
+          dns-sd -R "MIBOX4 abcdef" _miboxpult._tcp local 8765 id=abcdef12 name=MIBOX4 ip=$IP > nat/dns.txt 2>&1 & sleep 1
+          xcrun simctl terminate $DEV $B; xcrun simctl launch $DEV $B; sleep 20; shot 3-pin
+          xcrun simctl terminate $DEV $B; xcrun simctl spawn $DEV defaults write $B pin.abcdef12 -string 123456
+          xcrun simctl launch $DEV $B; sleep 15; shot 4-pult
+          pgrep -fl Pult.app/Pult && echo "ALIVE"
+          ls ~/Library/Logs/DiagnosticReports | grep -i pult || echo "NO CRASH"
+      - name: Сақтау
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f nat/build.txt; git add -f nat; git commit -m "Симулятор нәтижесі"
+          for i in 1 2 3; do git pull --rebase origin pult-iphone && git push origin HEAD:pult-iphone && break; sleep 5; done
